@@ -2,6 +2,7 @@
 
 > 状态：讨论稿，用来确认结果定义。日期：2026-11-13。
 > 分支：`docs/cos72-auth-provider`。
+> 2026-12-08 修订：身份源改为 Passport，登录插件改为装在 Passport 里的 `airAccount()`，见 [COS72_PASSPORT_AIRACCOUNT_PROVIDER.md](./COS72_PASSPORT_AIRACCOUNT_PROVIDER.md)。本文的账户页能力清单仍有效。
 > 配套：依赖锁定见 [COS72_DEPENDENCY_BASELINE.md](./COS72_DEPENDENCY_BASELINE.md)，Better Auth 上的开发任务见 [COS72_BETTER_AUTH_PROVIDER_TASK.md](./COS72_BETTER_AUTH_PROVIDER_TASK.md)，仓库摸底和凭证模型见 [COS72_AUTH_PROVIDER_PLAN.md](./COS72_AUTH_PROVIDER_PLAN.md)，Passkey 与 KMS 的绑定见 [COS72_PASSKEY_KMS.md](./COS72_PASSKEY_KMS.md)。
 
 ## 最终结果
