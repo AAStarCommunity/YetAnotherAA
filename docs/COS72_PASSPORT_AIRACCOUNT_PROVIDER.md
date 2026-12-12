@@ -153,23 +153,71 @@ Passport 跑在 Cloudflare Workers：调 KMS、中继、RPC 都用 `fetch`；插
 | 里程碑 | 内容 | 完成的样子 | 状态（2026-12-12） | 卡在 |
 |---|---|---|---|---|
 | M0 计划 | 本文档 | 作者认可 | PR #451，主机名已定 `passport.aastar.io` | 评审通过 |
-| M1 插件 alpha | `airAccount()`：Passkey 登记（绑定 KMS）、登录、状态、钱包 claim；本地演示页 | 作者在本地用 Touch ID 走通「注册 → 绑定 → 退出 → Passkey 登录」 | 代码完成，52 项测试，两轮 Codex 评审的问题已修；0.1.0-alpha.0 本地包和演示页在做 | — |
-| M2 OIDC 接入演示（本地） | idoris-passport 本地（wrangler + 本地 D1）装插件，`AIRACCOUNT=on` 开关启用；登录页按钮、`/airaccount` 绑定页；`wallet` scope；`airAccountProvider()` helper（插件包 `./provider`）；一个演示社区站用 `genericOAuth` 登录；单元测试 + 浏览器 E2E | 本地两个站：接入站点「用 AirAccount 登录」→ Passport → 回到接入站带着 `sub` 和（同意后的）钱包地址 | 本地走通（2026-12-12）：插件 60 项单元测试；Passport 三阶段 20+2+6 项；跨站浏览器 E2E 5/5 连续通过（`pnpm e2e`）。E2E 抓到一个真 bug：Passport 演示客户端不接受 Better Auth 的 `/api/auth/callback/airaccount` 回调，已修 | idoris-passport 分支 `feat/airaccount` 开 PR 前需 npm 包可装（D4） |
-| M3 测试环境上线 | idoris-passport 以 `env.aastar` 部署到 `passport.aastar.io`，接真 KMS；GitHub 仓库 + npm alpha；演示站登记为 OIDC 客户端 | 线上真 Passkey 登录，演示站接入 | 未开始 | D3、D4 |
-| M4 账户操作 | 插件阶段二：创建、恢复（经中继）；Passport `/account` 的 AirAccount 一块；签名窗口 + 账户组件（基于 `@aastar/sdk`）：转账、免 Gas、管理 | 新用户在 Passport 建号、设 guardian、恢复；接入站嵌组件转账和免 Gas | 未开始 | D2 中继 |
-| M5 社区接入 | 接入说明、接入模板；第一个外部社区接上 | 几分钟接上 | 未开始 | M3 |
+| M1 插件 alpha | `airAccount()`：Passkey 登记（绑定 KMS）、登录、状态、钱包 claim；本地演示页 | 作者在本地用 Touch ID 走通「注册 → 绑定 → 退出 → Passkey 登录」 | 完成。npm `@aastar/better-auth-airaccount@0.1.0-alpha.0` 已发布，本地演示页 `pnpm demo` | — |
+| M2 OIDC 接入演示（本地） | idoris-passport 本地（wrangler + 本地 D1）装插件，`AIRACCOUNT=on` 开关启用；登录页按钮、`/airaccount` 绑定页；`wallet` scope；`airAccountProvider()` helper（插件包 `./provider`）；一个演示社区站用 `genericOAuth` 登录；单元测试 + 浏览器 E2E | 本地两个站：接入站点「用 AirAccount 登录」→ Passport → 回到接入站带着 `sub` 和（同意后的）钱包地址 | 本地走通（2026-12-12）。插件 75 项单元测试，跨站浏览器 E2E 5/5（`pnpm e2e`）。Passport 四阶段测试 11+21+2+8 项。E2E 抓到并修复了演示客户端回调地址的 bug | — |
+| M3 测试环境上线 | idoris-passport 以 `env.aastar` 部署到 `passport.aastar.io`，接真 KMS；GitHub 仓库 + npm alpha；演示站登记为 OIDC 客户端 | 线上真 Passkey 登录，演示站接入 | 完成（2026-12-12）。`passport.aastar.io`（Worker `aastar-passport`、独立 D1、品牌 AAStar）、`cos72.aastar.io` 演示站（Worker `cos72-demo`）均已上线。线上真实 KMS 全流程通过（`pnpm e2e:live`：邮箱登录 → 绑定 Passkey → 只用 Passkey 登录 → 删除测试钱包）。idoris-passport #4–#9 已合并；插件 #1–#3 在复审 | — |
+| M4 账户操作 | 插件阶段二：创建、恢复（经中继）；Passport `/account` 的 AirAccount 一块；签名窗口 + 账户组件（基于 `@aastar/sdk`）：转账、免 Gas、管理 | 新用户在 Passport 建号、设 guardian、恢复；接入站嵌组件转账和免 Gas | 设计见下文「M4 设计」，拆成 M4a/M4b/M4c。中继 `aa-relay.aastar.io` Sepolia 已上线 | SDK 发版（#494）、#490 |
+| M5 社区接入 | 接入说明、接入模板；第一个外部社区接上 | 几分钟接上 | 接入路径已定（见「其他社区怎样接入」）；等插件 0.1.0-alpha.1（带 `./provider`）发布后写进插件 README | 插件 #1 合并 |
 | M6 上游 | ①社区插件列表 PR；②feature request；③把 AirAccount 作为 provider 加进 Better Auth（`genericOAuth` 内置 helper 或 `socialProviders`） | 官方发行版里能选 AirAccount | 未开始 | M3 稳定 + 作者同意；③要维护者先同意 feature request（D6） |
+
+## M4 设计（2026-12-12）
+
+M4 拆成三段，按价值排序。每一段都只经 `@aastar/sdk` 访问链和 KMS，不在插件里手写签名或交易。
+
+### M4a 在 Passport 建链上账户（先做）
+
+做完的样子：已绑定 Passkey 的用户，在 `passport.aastar.io/airaccount` 点「创建链上账户」，确认一次 Passkey，几十秒后页面显示账户地址。之后登录任何接入站，同意 `wallet` 后，站点拿到的 `wallet_address` 不再为空。
+
+流程：
+
+1. **准备**：`POST /airaccount/account/prepare`（要求新鲜会话）。服务端调 `AccountManager.prepareCreateAccountWithPasskey`：
+   - owner 是这把 Passkey 在 KMS 上的密钥地址；
+   - `ownerP256X/Y` 是同一把 Passkey 的公钥（passkey-at-birth，地址绑定这把 Passkey，之后不能换）；
+   - 档位和限额用 SDK 的默认画像（`resolveTierProfile`），守护人留到 M4b。
+   prepared 状态存进 D1，用 #490 的 `PreparedCreateStore`，因为 Workers 的两次请求可能不在同一个实例上。
+2. **确认**：浏览器用返回的 `publicKeyOptions` 调 `navigator.credentials.get`。这次 ceremony 的 challenge 就是建号摘要，用户确认的就是这一笔建号。
+3. **提交**：`POST /airaccount/account/submit`。服务端调 `submitPreparedCreateAccount`，`deployerWallet` 是一个 JSON-RPC 钱包，transport 指向 `aa-relay.aastar.io/rpc/<chainId>`，带 Passport 自己的中继令牌（Worker secret）。中继模拟通过后代发、付 gas。
+4. **落库**：等到收据成功后，把地址和 chainId 写进这把 Passkey 的 `airAccountPasskey` 行。现有的钱包 claim 逻辑会自动带出地址。
+
+要处理的边界：
+- 已经建过：预测地址上已有代码时直接落库，不再发交易。中继对同一 owner 也只代发一次。
+- 交易已发出但还没等到收据：行上记 `pending` 和 txHash，页面可以刷新后继续查，不能重复提交。
+- 链：先只开 Sepolia。OP 主网等工厂地址进 SDK、中继完成加固后再开。
+
+依赖：D7（SDK 发版）、D8（#490）。Passport 还要新增 Worker secret：中继令牌（已生成，在钥匙串 `aastar-relay-token-passport`）。
+
+测试：单元测试用假 KMS 和假中继覆盖 prepare/submit 和各边界；线上 `pnpm e2e:live` 加一步「建号 → 社区站看到钱包地址」，在 Sepolia 上真实建号。
+
+### M4b 守护人和恢复
+
+- Passport `/airaccount` 设置守护人（P-256 或 ECDSA），走账户自己的 UserOperation，经签名窗口确认。
+- 恢复走 2-of-3 守护人签名，`executeRecovery` 由中继代发。中继的白名单要扩展到 `executeRecovery`，并按同样标准评审。
+
+### M4c 接入站上的账户组件和签名窗口
+
+- 接入站嵌 `@aastar/sdk` 的账户组件，显示地址、余额、社区代币，组装转账或免 gas 的 UserOperation。
+- 签名在 Passport 主机的弹窗里完成：弹窗自己解码 UserOperation 再显示，不显示网站传来的文字；`postMessage` 双向校验来源。
+
+## 其他社区怎样接入
+
+1. **登记**：把站点名称和回调地址 `https://<站点>/api/auth/callback/airaccount` 发给我们，我们回一个 `client_id`。目前是人工登记（Passport 关闭了动态注册）。
+2. **交给 AI 集成**：把插件仓库的接入说明、`examples/community-site-worker` 示例、发行方 `https://passport.aastar.io` 和 `client_id` 一起交给 AI。已用 Better Auth 的站点用 `genericOAuth` + `airAccountProvider()`；其他站点按标准 OIDC（授权码 + PKCE S256，scope `openid wallet`）接入。完整提示词写进插件 README。
+3. **验证**：部署后点一次「用 AirAccount 登录」，走完 Passport 登录和授权，回到站点即为已登录。
+
+没有网站的社区可以直接部署 `examples/community-site-worker`。
 
 ## 依赖
 
 | # | 依赖 | 卡住哪一步 | 谁能解 |
 |---|---|---|---|
 | D1 | KMS 按凭据只读返回 Passkey 公钥（只为导入老账户） | 老账户迁入；新账户不受影响 | AirAccount KMS |
-| D2 | 中继服务：建号、`executeRecovery` 代发，Passport 不持有私钥 | M4 | AAStar（`docs/RELAY_SERVICE_PROPOSAL.md`） |
-| D3 | Cloudflare：`passport.aastar.io` 的 DNS 和 Worker 路由、D1、Worker secret（`BETTER_AUTH_SECRET`、KMS API key）；`cos72.aastar.io` 演示站源站恢复 | M3 | 作者 |
-| D4 | 新 GitHub 仓库（例如 `AAStarCommunity/better-auth-airaccount`）和 npm `@aastar` 发布权限 | M3（对外发布） | 作者 |
+| D2 | 中继服务：建号、`executeRecovery` 代发，Passport 不持有私钥 | M4 | 已建：`aa-relay.aastar.io`（AAStarCommunity/airaccount-relay），Sepolia 已上线、只放行 `createAccount`；`relay.aastar.io` 已被一个 Nostr 中继占用。恢复代发要等 M4b 扩展白名单 |
+| D3 | 已完成。Cloudflare：`passport.aastar.io` 的 DNS 和 Worker 路由、D1、Worker secret（`BETTER_AUTH_SECRET`、KMS API key）；`cos72.aastar.io` 演示站源站恢复 | M3 | 作者 |
+| D4 | 已完成（0.1.0-alpha.0 已发）。新 GitHub 仓库（例如 `AAStarCommunity/better-auth-airaccount`）和 npm `@aastar` 发布权限 | M3（对外发布） | 作者 |
 | D5 | 已取消：身份源用我们自己的 idoris-passport（2026-12-12） | — | — |
 | D6 | Better Auth 维护者对 feature request 的回应 | 上游收录 | Better Auth |
+| D7 | SDK 发版带上 #494 修复（configHash 10 个字段）：0.45.0 和 0.46.0-rc.2 签出的建号签名在 Sepolia 工厂上无效 | M4a | 作者批准 SDK 发版 |
+| D8 | SDK #490：fetch 版 KMS 客户端（可设 Origin、拒绝重定向）+ 可外置的 prepared 状态存储，让 `AccountManager` 能在 Workers 上跑 | M4a | aastar-sdk（进行中） |
 
 ## 对 11-13 文档的影响
 
