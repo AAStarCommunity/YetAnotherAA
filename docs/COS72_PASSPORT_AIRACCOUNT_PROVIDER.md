@@ -154,7 +154,7 @@ Passport 跑在 Cloudflare Workers：调 KMS、中继、RPC 都用 `fetch`；插
 |---|---|---|---|---|
 | M0 计划 | 本文档 | 作者认可 | PR #451，主机名已定 `passport.aastar.io` | 评审通过 |
 | M1 插件 alpha | `airAccount()`：Passkey 登记（绑定 KMS）、登录、状态、钱包 claim；本地演示页 | 作者在本地用 Touch ID 走通「注册 → 绑定 → 退出 → Passkey 登录」 | 代码完成，52 项测试，两轮 Codex 评审的问题已修；0.1.0-alpha.0 本地包和演示页在做 | — |
-| M2 OIDC 接入演示（本地） | idoris-passport 本地（wrangler + 本地 D1）装插件，`AIRACCOUNT=on` 开关启用；登录页按钮、`/airaccount` 绑定页；`wallet` scope；`airAccountProvider()` helper（插件包 `./provider`）；一个演示社区站用 `genericOAuth` 登录；单元测试 + 浏览器 E2E | 本地两个站：接入站点「用 AirAccount 登录」→ Passport → 回到接入站带着 `sub` 和（同意后的）钱包地址 | 进行中（2026-12-12） | idoris-passport 分支 `feat/airaccount` 开 PR 前需 npm 包可装（D4） |
+| M2 OIDC 接入演示（本地） | idoris-passport 本地（wrangler + 本地 D1）装插件，`AIRACCOUNT=on` 开关启用；登录页按钮、`/airaccount` 绑定页；`wallet` scope；`airAccountProvider()` helper（插件包 `./provider`）；一个演示社区站用 `genericOAuth` 登录；单元测试 + 浏览器 E2E | 本地两个站：接入站点「用 AirAccount 登录」→ Passport → 回到接入站带着 `sub` 和（同意后的）钱包地址 | 本地走通（2026-12-12）：插件 60 项单元测试；Passport 三阶段 20+2+6 项；跨站浏览器 E2E 5/5 连续通过（`pnpm e2e`）。E2E 抓到一个真 bug：Passport 演示客户端不接受 Better Auth 的 `/api/auth/callback/airaccount` 回调，已修 | idoris-passport 分支 `feat/airaccount` 开 PR 前需 npm 包可装（D4） |
 | M3 测试环境上线 | idoris-passport 以 `env.aastar` 部署到 `passport.aastar.io`，接真 KMS；GitHub 仓库 + npm alpha；演示站登记为 OIDC 客户端 | 线上真 Passkey 登录，演示站接入 | 未开始 | D3、D4 |
 | M4 账户操作 | 插件阶段二：创建、恢复（经中继）；Passport `/account` 的 AirAccount 一块；签名窗口 + 账户组件（基于 `@aastar/sdk`）：转账、免 Gas、管理 | 新用户在 Passport 建号、设 guardian、恢复；接入站嵌组件转账和免 Gas | 未开始 | D2 中继 |
 | M5 社区接入 | 接入说明、接入模板；第一个外部社区接上 | 几分钟接上 | 未开始 | M3 |
