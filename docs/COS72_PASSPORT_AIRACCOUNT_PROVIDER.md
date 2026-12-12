@@ -17,12 +17,12 @@
 | 3 | 插件独立发包（暂名 `@aastar/better-auth-airaccount`），不放进 `@aastar/sdk` |
 | 4 | 插件经过充分测试后向 Better Auth 上游贡献 |
 | 5 | Passport 是 Better Auth 的使用版（发行版），面向社区集成；插件装进 Passport 即得到完整的登录服务 |
-| 6 | （2026-12-12）`passport.aastar.io` 用 **idoris-passport**（`iDoris-ai/idoris-passport`，已在 `passport.idoris.ai` 运行）的同一份代码，作为第二个部署（wrangler `env.aastar`，独立 Worker 和 D1）。AirAccount 用开关 `AIRACCOUNT=on` 启用，`passport.idoris.ai` 不开就不受影响。不改 4Seas Passport |
+| 6 | （2026-12-12）`passport.aastar.io` 用 **idoris-passport**（`iDoris-ai/idoris-passport`，已在 `passport.idoris.ai` 运行）的同一份代码，作为第二个部署（wrangler `env.aastar`，独立 Worker 和 D1）。AirAccount 用开关 `AIRACCOUNT=on` 启用，`passport.idoris.ai` 不开就不受影响 |
 
 ## 分层
 
 ```
-各组织网站（Cos72 演示站、CoLiving、任何网站）
+各组织网站（Cos72 演示站、任何社区网站）
    │ 标准 OIDC：issuer + client_id。不装 AAStar 的包
    │ 要转账、免 Gas 时：嵌入账户组件，签名在 Passport 主机上的签名窗口完成
    ▼
@@ -37,7 +37,7 @@ AAStar 基础设施：KMS（TEE 里的链上私钥）、中继、Bundler、Payma
 
 ### 为什么是 Passport，不是另起一个 Cos72 发行方
 
-Passport（`~/Dev/iDoris-ai/passport`，生产 `https://4seas.xyz/passport`，Better Auth `1.7.28` + Cloudflare Workers + D1）已经有 OIDC 发行方的全部能力：客户登记、同意页、pairwise `sub`、刷新令牌、原生 App、Google / GitHub / 邮箱 / Passkey。它的路线图阶段 3 是钱包绑定和链上门槛，阶段 4 是做成开源组件。再起一个 Cos72 发行方，等于重写一遍 Passport，同一个人还会有两个身份源。
+Passport 指我们自己的 idoris-passport（`iDoris-ai/idoris-passport`，Better Auth `1.7.29` + Cloudflare Workers + D1，已在 `passport.idoris.ai` 运行）。它已经是一个完整的 OIDC 发行方：代码里声明的第一方客户端、同意页、PKCE、刷新令牌、原生 App、邮箱验证码。再起一个 Cos72 发行方，等于重写一遍，同一个人还会有两个身份源。
 
 ### 域名：独立子域名（建议 `passport.aastar.io`）
 
@@ -52,7 +52,7 @@ Passport（`~/Dev/iDoris-ai/passport`，生产 `https://4seas.xyz/passport`，Be
 AirAccount 的 Passkey 登记在 rpId `aastar.io` 下，KMS 的 TA 写死这个 rpId 的哈希。浏览器只在 `aastar.io` 及其子域名上弹出它。所以：
 
 - `aastar.io` 子域名上的 Passport 可以直接做 Passkey 仪式。
-- 其他组织的 Passport（如 `4seas.xyz`）不能直接用这把 Passkey。它们把我们的 Passport 当作一个上游 OIDC 登录方式接进去（Better Auth `genericOAuth`），改的是配置，不装我们的代码。
+- 不在 `aastar.io` 下的身份源不能直接用这把 Passkey。它们把我们的 Passport 当作一个上游 OIDC 登录方式接进去（Better Auth `genericOAuth`），改的是配置，不装我们的代码。
 - WebAuthn Related Origin Requests 能让别的域名直接用 `aastar.io` 的 Passkey（Chrome 128+、Safari 18；Firefox 未确认，名单内域名数量有上限）。只当体验优化，不作为前提。
 
 ## `airAccount()` 插件
@@ -125,7 +125,7 @@ Passport 跑在 Cloudflare Workers：调 KMS、中继、RPC 都用 `fetch`；插
 
 | 项 | 状态 |
 |---|---|
-| Better Auth | npm `latest` `1.7.30`（2026-12-07），`main` `c619e441`。两个 Passport 都锁 npm 精确版本（4Seas `1.7.28`、iDoris `1.7.29`）。插件开发锁 `1.7.28`，peer 范围 `>=1.7.28 <1.8` |
+| Better Auth | npm `latest` `1.7.30`（2026-12-07），`main` `c619e441`。idoris-passport 锁 npm 精确版本 `1.7.29`。插件开发锁 `1.7.28`，peer 范围 `>=1.7.28 <1.8` |
 | `@aastar/sdk` | npm `latest` `0.45.0`，`rc` `0.46.0-rc.2`（= `origin/main` `753fd52b` 的版本号）。本仓库仍是 `^0.43.0`。0.43→0.46 子路径没变，Sepolia AirAccount 地址换了 v0.28 → v0.31 → v0.33 三代 |
 | SDK 缺口 | KMS 没有只验证的接口；没有中继客户端，`createAccountWithPasskey` 要调用方给有资金的 `deployerWallet`；`@aastar/sdk/kms` 静态引入 `node:crypto`，浏览器构建门禁不覆盖它；没有账户 UI 组件 |
 | Better Auth 贡献规则 | 新功能先开 feature request 讨论，未经讨论的功能 PR 可能直接关闭。社区插件自行发包，可以提 PR 进文档的社区插件列表 |
@@ -144,7 +144,7 @@ Passport 跑在 Cloudflare Workers：调 KMS、中继、RPC 都用 `fetch`；插
 |---|---|---|
 | 自己的 Better Auth | `genericOAuth` 插件加一项 provider | 包里导出 `airAccountProvider({ clientId, clientSecret })`，返回填好 issuer、发现地址、scope、按钮名的 `genericOAuth` 配置，一行接上；客户端组件提供「用 AirAccount 登录」按钮 |
 | 其他技术栈 | 任意 OIDC 库，填 issuer + client_id | 接入说明 |
-| 别的 Passport 部署（如 `4seas.xyz`） | 同第一行，把我们的 Passport 当上游登录方式（联邦） | 同上 |
+| 不在 `aastar.io` 下的其他身份源 | 同第一行，把我们的 Passport 当上游登录方式（联邦） | 同上 |
 
 官方收录之后，第一行变成 Better Auth 自带的 provider（`genericOAuth` 的内置 helper，或 `socialProviders` 里的一项），网站不再需要装我们的包。
 
@@ -157,7 +157,7 @@ Passport 跑在 Cloudflare Workers：调 KMS、中继、RPC 都用 `fetch`；插
 | M2 OIDC 接入演示（本地） | idoris-passport 本地（wrangler + 本地 D1）装插件，`AIRACCOUNT=on` 开关启用；登录页按钮、`/airaccount` 绑定页；`wallet` scope；`airAccountProvider()` helper（插件包 `./provider`）；一个演示社区站用 `genericOAuth` 登录；单元测试 + 浏览器 E2E | 本地两个站：接入站点「用 AirAccount 登录」→ Passport → 回到接入站带着 `sub` 和（同意后的）钱包地址 | 进行中（2026-12-12） | idoris-passport 分支 `feat/airaccount` 开 PR 前需 npm 包可装（D4） |
 | M3 测试环境上线 | idoris-passport 以 `env.aastar` 部署到 `passport.aastar.io`，接真 KMS；GitHub 仓库 + npm alpha；演示站登记为 OIDC 客户端 | 线上真 Passkey 登录，演示站接入 | 未开始 | D3、D4 |
 | M4 账户操作 | 插件阶段二：创建、恢复（经中继）；Passport `/account` 的 AirAccount 一块；签名窗口 + 账户组件（基于 `@aastar/sdk`）：转账、免 Gas、管理 | 新用户在 Passport 建号、设 guardian、恢复；接入站嵌组件转账和免 Gas | 未开始 | D2 中继 |
-| M5 社区接入 | 接入说明、接入模板；第一个外部组织（如 4Seas）接上 | 几分钟接上 | 未开始 | M3 |
+| M5 社区接入 | 接入说明、接入模板；第一个外部社区接上 | 几分钟接上 | 未开始 | M3 |
 | M6 上游 | ①社区插件列表 PR；②feature request；③把 AirAccount 作为 provider 加进 Better Auth（`genericOAuth` 内置 helper 或 `socialProviders`） | 官方发行版里能选 AirAccount | 未开始 | M3 稳定 + 作者同意；③要维护者先同意 feature request（D6） |
 
 ## 依赖
@@ -168,7 +168,7 @@ Passport 跑在 Cloudflare Workers：调 KMS、中继、RPC 都用 `fetch`；插
 | D2 | 中继服务：建号、`executeRecovery` 代发，Passport 不持有私钥 | M4 | AAStar（`docs/RELAY_SERVICE_PROPOSAL.md`） |
 | D3 | Cloudflare：`passport.aastar.io` 的 DNS 和 Worker 路由、D1、Worker secret（`BETTER_AUTH_SECRET`、KMS API key）；`cos72.aastar.io` 演示站源站恢复 | M3 | 作者 |
 | D4 | 新 GitHub 仓库（例如 `AAStarCommunity/better-auth-airaccount`）和 npm `@aastar` 发布权限 | M3（对外发布） | 作者 |
-| D5 | ~~Passport 登录页加按钮要 zuchiangmai 接受 PR~~：改用我们自己的 idoris-passport，不再需要（2026-12-12） | — | — |
+| D5 | 已取消：身份源用我们自己的 idoris-passport（2026-12-12） | — | — |
 | D6 | Better Auth 维护者对 feature request 的回应 | 上游收录 | Better Auth |
 
 ## 对 11-13 文档的影响
