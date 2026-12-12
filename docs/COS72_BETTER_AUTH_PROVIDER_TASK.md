@@ -1,5 +1,7 @@
 # 开发任务：在锁定的 Better Auth 上做 Cos72 Provider
 
+> **2026-12-08 修订：** 身份源和插件位置以 [COS72_PASSPORT_AIRACCOUNT_PROVIDER.md](./COS72_PASSPORT_AIRACCOUNT_PROVIDER.md) 为准（身份源是 Passport，插件独立发包 `@aastar/better-auth-airaccount`，不进 `@aastar/sdk/auth`，不锁 Better Auth 的 git SHA）。本文与它冲突的地方作废。
+>
 > 状态：独立开发任务的规划，未开工。日期：2026-11-13。
 > 结果定义在 [COS72_SDK_COMPONENT.md](./COS72_SDK_COMPONENT.md)。凭证和仓库摸底在 [COS72_AUTH_PROVIDER_PLAN.md](./COS72_AUTH_PROVIDER_PLAN.md)。依赖怎么锁在 [COS72_DEPENDENCY_BASELINE.md](./COS72_DEPENDENCY_BASELINE.md)。
 > 代码不进本仓库。本仓库只在这个任务发出 SDK 版本之后，把样板改成按集成说明安装。

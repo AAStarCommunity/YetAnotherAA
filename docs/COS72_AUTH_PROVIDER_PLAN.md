@@ -1,5 +1,7 @@
 # Cos72 登录 Provider 规划
 
+> **2026-12-08 修订：** 身份源和插件位置以 [COS72_PASSPORT_AIRACCOUNT_PROVIDER.md](./COS72_PASSPORT_AIRACCOUNT_PROVIDER.md) 为准（身份源是 Passport，插件独立发包 `@aastar/better-auth-airaccount`，不进 `@aastar/sdk/auth`，不锁 Better Auth 的 git SHA）。本文与它冲突的地方作废。
+>
 > 状态：规划，未实现。日期：2026-11-13。
 > 分支：`docs/cos72-auth-provider`。
 > 摸底时的代码：`feat/cc115-b5-sdk-rc2` 的 `c0b4788`（比 `origin/master` 只多这一笔链上只读复核脚本）。工作区当时是干净的。

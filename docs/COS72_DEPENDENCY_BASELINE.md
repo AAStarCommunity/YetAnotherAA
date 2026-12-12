@@ -1,5 +1,7 @@
 # 依赖基线：锁定什么，以及怎样跟上
 
+> **2026-12-08 修订：** 身份源和插件位置以 [COS72_PASSPORT_AIRACCOUNT_PROVIDER.md](./COS72_PASSPORT_AIRACCOUNT_PROVIDER.md) 为准（身份源是 Passport，插件独立发包 `@aastar/better-auth-airaccount`，不进 `@aastar/sdk/auth`，不锁 Better Auth 的 git SHA）。本文与它冲突的地方作废。
+>
 > 状态：规划。日期：2026-11-13。
 > 这是 [COS72_SDK_COMPONENT.md](./COS72_SDK_COMPONENT.md) 倒推的第 1 步。
 > 摸底时本仓库消费的 SDK 是 `@aastar/sdk@0.43.0`（锁文件解析到 npm 上的 0.43.0）。地址样例来自 `aastar/env.sepolia.example`，会过期；以 SDK 里的 canonical 为准。
